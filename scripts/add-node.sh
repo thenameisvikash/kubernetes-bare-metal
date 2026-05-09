@@ -94,37 +94,20 @@ echo "------------------------------------"
 # Backup inventory
 cp "${INVENTORY_FILE}" "${INVENTORY_FILE}.backup.$(date +%Y%m%d_%H%M%S)"
 
-# Add node to inventory using yq or manual edit
-# For now, we'll use Python to manipulate YAML safely
-python3 <<EOF
-import yaml
+# Count existing nodes in the INI inventory to generate the next node ID
+# inventory.ini uses INI format (not YAML) — parse with bash, not yaml.safe_load
+EXISTING_COUNT=$(grep -c "^node[0-9]" "${INVENTORY_FILE}" 2>/dev/null || echo "0")
+NODE_NUM=$((EXISTING_COUNT + 1))
+NODE_ID="node${NODE_NUM}"
 
-with open('${INVENTORY_FILE}', 'r') as f:
-    inventory = yaml.safe_load(f)
+# Append new node into the [kube_node] section
+if grep -q "^\[kube_node\]" "${INVENTORY_FILE}"; then
+  sed -i "/^\[kube_node\]/a ${NODE_ID} ansible_host=${NODE_IP} ip=${NODE_IP}" "${INVENTORY_FILE}"
+else
+  printf '\n[kube_node]\n%s ansible_host=%s ip=%s\n' "${NODE_ID}" "${NODE_IP}" "${NODE_IP}" >> "${INVENTORY_FILE}"
+fi
 
-# Generate node number
-existing_nodes = list(inventory['all']['hosts'].keys())
-node_num = len(existing_nodes) + 1
-node_id = f'node{node_num}'
-
-# Add to hosts
-inventory['all']['hosts'][node_id] = {
-    'ansible_host': '${NODE_IP}',
-    'ip': '${NODE_IP}',
-    'access_ip': '${NODE_IP}'
-}
-
-# Add to kube_node group
-if 'kube_node' not in inventory['all']['children']:
-    inventory['all']['children']['kube_node'] = {'hosts': {}}
-
-inventory['all']['children']['kube_node']['hosts'][node_id] = None
-
-with open('${INVENTORY_FILE}', 'w') as f:
-    yaml.dump(inventory, f, default_flow_style=False)
-
-print(f"✓ Added {node_id} (${NODE_NAME}: ${NODE_IP}) to inventory")
-EOF
+echo "✓ Added ${NODE_ID} (${NODE_NAME}: ${NODE_IP}) to inventory"
 
 echo ""
 echo "[Step 3/4] Running Kubespray scale playbook"
@@ -147,7 +130,7 @@ sleep 5
 
 # Check node status
 echo "Node status:"
-kubectl get nodes | grep -E "(NAME|${NODE_NAME}|node${node_num})" || kubectl get nodes
+kubectl get nodes | grep -E "(NAME|${NODE_NAME}|${NODE_ID})" || kubectl get nodes
 
 echo ""
 echo "========================================================"

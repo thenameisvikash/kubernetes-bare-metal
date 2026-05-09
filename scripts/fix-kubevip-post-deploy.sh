@@ -4,10 +4,26 @@
 
 set -e
 
-VIP="172.16.16.100"
-INTERFACE="eth1"
-KVVERSION="v0.8.0"
-MASTERS=("172.16.16.11" "172.16.16.12" "172.16.16.13")
+# Source cluster config if available; fall back to defaults
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONFIG_FILE="${SCRIPT_DIR}/../config/cluster-config.sh"
+if [ -f "${CONFIG_FILE}" ]; then
+  source "${CONFIG_FILE}"
+fi
+
+VIP="${VIP_ADDRESS:-172.16.16.100}"
+INTERFACE="${VIP_INTERFACE:-eth1}"
+KVVERSION="${KUBEVIP_VERSION:-v0.8.0}"
+
+# Build masters array from cluster config if available, else use defaults
+if [ -n "${MASTER_NODES+x}" ] && [ ${#MASTER_NODES[@]} -gt 0 ]; then
+  MASTERS=()
+  for entry in "${MASTER_NODES[@]}"; do
+    MASTERS+=("${entry##*:}")  # extract IP after the colon
+  done
+else
+  MASTERS=("172.16.16.11" "172.16.16.12" "172.16.16.13")
+fi
 
 echo "========================================="
 echo "Kube-vip Post-Deployment Fix Script"

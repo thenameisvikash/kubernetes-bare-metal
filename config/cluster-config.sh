@@ -1,13 +1,18 @@
 #!/bin/bash
 # ================================================================
-# Production-Grade Kubernetes Cluster Configuration
+# Kubernetes Cluster Configuration
 # Works for: Vagrant Lab, Bare Metal, Cloud VMs
+#
+# Kubespray is an open-source project by Kubernetes SIGs (Apache 2.0).
+# See: https://github.com/kubernetes-sigs/kubespray
 # ================================================================
 
-# --- Version Configuration (Latest Stable as of Dec 2025) ---
-export KUBESPRAY_VERSION="v2.29.0"
-export KUBERNETES_VERSION="v1.33.5"  # Official Kubespray v2.29.0 supported version
-export KUBEVIP_VERSION="v1.0.2"
+# --- Version Configuration ---
+# Check https://github.com/kubernetes-sigs/kubespray/releases for the latest stable release.
+# Kubespray v2.27.0 supports Kubernetes v1.31.x.
+export KUBESPRAY_VERSION="v2.27.0"
+export KUBERNETES_VERSION="v1.31.4"
+export KUBEVIP_VERSION="v0.8.0"
 
 # --- Environment Type ---
 # Options: lab (Vagrant), production (bare metal/cloud)
@@ -81,9 +86,9 @@ export HELM_ENABLED="true"
 export KUBECONFIG_LOCALHOST="true"      # Copy admin.conf to localhost
 export KUBECTL_LOCALHOST="true"         # Install kubectl on localhost
 export KUBE_API_ANONYMOUS_AUTH="false"  # Disable anonymous API access
+# PodSecurityPolicy was removed in Kubernetes 1.25. Use PodSecurity admission or OPA Gatekeeper instead.
 export KUBE_APISERVER_ENABLE_ADMISSION_PLUGINS=(
   "NodeRestriction"
-  "PodSecurityPolicy"
 )
 
 # --- Node Resources (Adjust for production) ---

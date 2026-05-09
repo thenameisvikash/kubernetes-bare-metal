@@ -4,6 +4,12 @@
 
 No managed cloud required — deploy a fully HA Kubernetes cluster on your own hardware or local Vagrant environment.
 
+> **Important:** [Kubespray](https://github.com/kubernetes-sigs/kubespray) is an open-source project
+> maintained by the [Kubernetes SIGs](https://github.com/kubernetes-sigs) community and licensed under
+> **Apache 2.0**. This repository contains community-authored **guides and helper scripts** that use
+> Kubespray as the underlying deployment tool — it is not a fork or replacement. Always refer to the
+> [official Kubespray docs](https://kubespray.io) for authoritative information.
+
 ---
 
 ## What's Included
@@ -176,9 +182,18 @@ MIT — see [LICENSE](LICENSE) for details.
 
 ---
 
-## Acknowledgments
+## Built On Open Source
 
-- [Kubespray](https://github.com/kubernetes-sigs/kubespray) — the Ansible-based Kubernetes installer
-- [kube-vip](https://kube-vip.io) — lightweight VIP / load balancer for control plane HA
-- [Talos Linux](https://talos.dev) — security-hardened OS for Kubernetes
-- [Rook](https://rook.io) — cloud-native storage orchestration
+This repo is a set of guides and scripts layered on top of these open-source projects:
+
+| Project | License | What it does |
+|---------|---------|--------------|
+| [Kubespray](https://github.com/kubernetes-sigs/kubespray) | Apache 2.0 | Ansible-based Kubernetes installer (the core tool) |
+| [kube-vip](https://kube-vip.io) | MIT | VIP / load balancer for HA control plane |
+| [Talos Linux](https://talos.dev) | MPL 2.0 | Immutable, minimal OS for Kubernetes nodes |
+| [Rook / Ceph](https://rook.io) | Apache 2.0 | Cloud-native storage orchestration |
+| [Calico](https://github.com/projectcalico/calico) | Apache 2.0 | CNI network plugin (Kubespray default) |
+| [Vagrant](https://www.vagrantup.com) | BUSL 1.1 | Local VM provisioning for dev/test |
+
+**Kubespray** in particular is the foundational tool — it is maintained by the Kubernetes SIGs
+community and is not affiliated with or owned by this repository's authors.

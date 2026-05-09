@@ -40,9 +40,18 @@ echo "Checking out ${KUBESPRAY_VERSION}..."
 git fetch --all --tags
 git checkout ${KUBESPRAY_VERSION}
 
-# Install Python requirements
+# Install Python requirements in a virtual environment
+# (Ubuntu 22.04+ blocks pip3 system installs — venv avoids that)
 echo "Installing Ansible and dependencies..."
-pip3 install -r requirements.txt --quiet
+if [ ! -d "${HOME}/kubespray-venv" ]; then
+  python3 -m venv "${HOME}/kubespray-venv"
+fi
+source "${HOME}/kubespray-venv/bin/activate"
+pip install -r requirements.txt --quiet
+# Activate venv automatically in future sessions
+if ! grep -q "kubespray-venv/bin/activate" ~/.bashrc; then
+  echo 'source ~/kubespray-venv/bin/activate' >> ~/.bashrc
+fi
 
 echo ""
 echo "[TASK 3] Setup SSH Keys"
@@ -98,6 +107,6 @@ echo "Kubespray: ${KUBESPRAY_VERSION}"
 echo "Location: ${KUBESPRAY_DIR}"
 echo ""
 echo "Next steps:"
-echo "  1. Review cluster configuration in ./scripts/cluster-config.sh"
+echo "  1. Review cluster configuration in ./config/cluster-config.sh"
 echo "  2. Run: ./scripts/deploy-cluster.sh"
 echo ""
