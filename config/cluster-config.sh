@@ -9,9 +9,9 @@
 
 # --- Version Configuration ---
 # Check https://github.com/kubernetes-sigs/kubespray/releases for the latest stable release.
-# Kubespray v2.27.0 supports Kubernetes v1.31.x.
-export KUBESPRAY_VERSION="v2.27.0"
-export KUBERNETES_VERSION="v1.31.4"
+# Kubespray v2.31.0 (April 2025) defaults to Kubernetes v1.35.4.
+export KUBESPRAY_VERSION="v2.31.0"
+export KUBERNETES_VERSION="v1.35.4"
 export KUBEVIP_VERSION="v0.8.0"
 
 # --- Environment Type ---

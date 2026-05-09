@@ -5,7 +5,7 @@ set -e
 # Latest Stable Version: v2.29.0 (December 2025)
 
 # Configuration Variables (Edit as needed)
-KUBESPRAY_VERSION="${KUBESPRAY_VERSION:-v2.29.0}"
+KUBESPRAY_VERSION="${KUBESPRAY_VERSION:-v2.31.0}"
 KUBESPRAY_DIR="${HOME}/kubespray"
 
 # Fix PATH warnings by adding local bin to PATH
