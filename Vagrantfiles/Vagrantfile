@@ -1,0 +1,165 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "generic/ubuntu2204"
+  config.vm.box_check_update = false
+
+  # Shared folders
+  config.vm.synced_folder "./data", "/vagrant_data"
+  config.vm.synced_folder "./config", "/vagrant_config"
+
+  # VM Resources
+  # Kubespray needs a bit more RAM for the ansible run, but 2GB/node is usually okay for small labs.
+  MASTER_RAM = 2048
+  MASTER_CPU = 2
+  WORKER_RAM = 2048
+  WORKER_CPU = 2
+  CONFIG_RAM = 2048 # Ansible needs RAM to fork processes
+  CONFIG_CPU = 2
+
+  # Common Provisioning: Install Python (Required for Ansible)
+  $script = <<-SCRIPT
+    apt-get update
+    apt-get install -y python3 python3-pip sshpass
+    # Ensure 'vagrant' user has passwordless sudo (default in Vagrant box, but good to ensure)
+    echo "vagrant ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/vagrant
+  SCRIPT
+
+  # --- Master 1 ---
+  config.vm.define "master-1" do |node|
+    node.vm.hostname = "master-1"
+    
+    # Libvirt Management Network (SSH access)
+    node.vm.provider "libvirt" do |lv|
+      lv.memory = MASTER_RAM
+      lv.cpus = MASTER_CPU
+      lv.management_network_name = "vagrant-libvirt"
+      lv.management_network_address = "192.168.121.0/24"
+    end
+
+    # Private Network for K8s (eth1)
+    node.vm.network "private_network", 
+      :ip => "172.16.16.11",
+      :libvirt__network_name => "k8s-network",
+      :libvirt__dhcp_enabled => false,
+      :libvirt__forward_mode => "none"
+
+    node.vm.provider "virtualbox" do |vb|
+      vb.memory = MASTER_RAM
+      vb.cpus = MASTER_CPU
+      vb.name = "k8s-master-1"
+    end
+    
+    node.vm.provision "shell", inline: $script
+  end
+
+  # --- Master 2 ---
+  config.vm.define "master-2" do |node|
+    node.vm.hostname = "master-2"
+    
+    node.vm.provider "libvirt" do |lv|
+      lv.memory = MASTER_RAM
+      lv.cpus = MASTER_CPU
+      lv.management_network_name = "vagrant-libvirt"
+      lv.management_network_address = "192.168.121.0/24"
+    end
+
+    node.vm.network "private_network", 
+      :ip => "172.16.16.12",
+      :libvirt__network_name => "k8s-network",
+      :libvirt__dhcp_enabled => false,
+      :libvirt__forward_mode => "none"
+    
+    node.vm.provider "virtualbox" do |vb|
+      vb.memory = MASTER_RAM
+      vb.cpus = MASTER_CPU
+      vb.name = "k8s-master-2"
+    end
+
+    node.vm.provision "shell", inline: $script
+  end
+
+  # --- Master 3 ---
+  config.vm.define "master-3" do |node|
+    node.vm.hostname = "master-3"
+    
+    node.vm.provider "libvirt" do |lv|
+      lv.memory = MASTER_RAM
+      lv.cpus = MASTER_CPU
+      lv.management_network_name = "vagrant-libvirt"
+      lv.management_network_address = "192.168.121.0/24"
+    end
+
+    node.vm.network "private_network", 
+      :ip => "172.16.16.13",
+      :libvirt__network_name => "k8s-network",
+      :libvirt__dhcp_enabled => false,
+      :libvirt__forward_mode => "none"
+    
+    node.vm.provider "virtualbox" do |vb|
+      vb.memory = MASTER_RAM
+      vb.cpus = MASTER_CPU
+      vb.name = "k8s-master-3"
+    end
+
+    node.vm.provision "shell", inline: $script
+  end
+
+  # --- Worker 1 ---
+  config.vm.define "worker-1" do |node|
+    node.vm.hostname = "worker-1"
+    
+    node.vm.provider "libvirt" do |lv|
+      lv.memory = WORKER_RAM
+      lv.cpus = WORKER_CPU
+      lv.management_network_name = "vagrant-libvirt"
+      lv.management_network_address = "192.168.121.0/24"
+    end
+
+    node.vm.network "private_network", 
+      :ip => "172.16.16.21",
+      :libvirt__network_name => "k8s-network",
+      :libvirt__dhcp_enabled => false,
+      :libvirt__forward_mode => "none"
+    
+    node.vm.provider "virtualbox" do |vb|
+      vb.memory = WORKER_RAM
+      vb.cpus = WORKER_CPU
+      vb.name = "k8s-worker-1"
+    end
+
+    node.vm.provision "shell", inline: $script
+  end
+
+  # --- Config VM (Ansible Control Node) ---
+  config.vm.define "config-vm" do |node|
+    node.vm.hostname = "config-vm"
+    
+    node.vm.provider "libvirt" do |lv|
+      lv.memory = CONFIG_RAM
+      lv.cpus = CONFIG_CPU
+      lv.management_network_name = "vagrant-libvirt"
+      lv.management_network_address = "192.168.121.0/24"
+    end
+
+    node.vm.network "private_network", 
+      :ip => "172.16.16.5",
+      :libvirt__network_name => "k8s-network",
+      :libvirt__dhcp_enabled => false,
+      :libvirt__forward_mode => "none"
+    
+    node.vm.provider "virtualbox" do |vb|
+      vb.memory = CONFIG_RAM
+      vb.cpus = CONFIG_CPU
+      vb.name = "k8s-config-vm"
+    end
+
+    node.vm.provision "shell", inline: $script
+    # We will run the setup script manually or via a separate provisioner
+    # For now, let's just copy the scripts
+    node.vm.provision "file", source: "scripts", destination: "/home/vagrant/scripts"
+    node.vm.provision "shell", inline: "chmod +x /home/vagrant/scripts/*.sh"
+  end
+
+end

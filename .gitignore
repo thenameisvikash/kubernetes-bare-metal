@@ -1,0 +1,36 @@
+# Secrets and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+.env
+.env.*
+
+# Terraform state (may contain sensitive infra details)
+terraform.tfstate
+terraform.tfstate.backup
+.terraform/
+
+# Vagrant runtime
+.vagrant/
+
+# Logs
+*.log
+logs/
+
+# Backups
+backups/
+
+# Claude Code internal
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+venv/
